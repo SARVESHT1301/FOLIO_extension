@@ -1,10 +1,10 @@
 import { deleteCustomLanguage, listCustomLanguages, saveLanguageFile } from "./lang-db.js";
-import {
-  clearClipboardItems,
-  exportAllLocalData,
-  getClipboardItems,
-  getTasks,
-} from "./local-db.js";
+import { DEFAULT_API_BASE, getApiBaseUrl, setApiBaseUrl } from "./config.js";
+
+const apiUrlInput = document.getElementById("api-url-input");
+const btnSaveApiUrl = document.getElementById("btn-save-api-url");
+const btnResetApiUrl = document.getElementById("btn-reset-api-url");
+const apiUrlMsg = document.getElementById("api-url-msg");
 
 const domainInput = document.getElementById("domain-input");
 const btnAddDomain = document.getElementById("btn-add-domain");
@@ -18,10 +18,6 @@ const langMsg = document.getElementById("lang-msg");
 const shortcutInput = document.getElementById("shortcut-input");
 const btnResetShortcut = document.getElementById("btn-reset-shortcut");
 const shortcutMsg = document.getElementById("shortcut-msg");
-
-const storageSummary = document.getElementById("storage-summary");
-const btnBackupJson = document.getElementById("btn-backup-json");
-const btnResetData = document.getElementById("btn-reset-data");
 
 const DEFAULT_SHORTCUT = {
   altKey: true,
@@ -42,6 +38,34 @@ function formatShortcut(sc) {
   return parts.join("+");
 }
 
+async function renderApiUrl() {
+  const current = await getApiBaseUrl();
+  apiUrlInput.value = current;
+}
+
+btnSaveApiUrl.addEventListener("click", async () => {
+  const raw = apiUrlInput.value.trim();
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      throw new Error("URL must begin with http:// or https://");
+    }
+    await setApiBaseUrl(raw);
+    apiUrlMsg.style.color = "#15803d";
+    apiUrlMsg.textContent = `✓ API endpoint updated to ${raw}`;
+  } catch (err) {
+    apiUrlMsg.style.color = "#b91c1c";
+    apiUrlMsg.textContent = `Invalid URL: ${err.message}`;
+  }
+});
+
+btnResetApiUrl.addEventListener("click", async () => {
+  await setApiBaseUrl(DEFAULT_API_BASE);
+  apiUrlInput.value = DEFAULT_API_BASE;
+  apiUrlMsg.style.color = "#15803d";
+  apiUrlMsg.textContent = `✓ Reset API endpoint to default (${DEFAULT_API_BASE})`;
+});
+
 async function renderShortcut() {
   const { customShortcut = DEFAULT_SHORTCUT } = await chrome.storage.local.get("customShortcut");
   shortcutInput.value = formatShortcut(customShortcut);
@@ -51,7 +75,9 @@ shortcutInput.addEventListener("keydown", async (e) => {
   e.preventDefault();
   e.stopPropagation();
 
-  if (["Control", "Alt", "Shift", "Meta"].includes(e.key)) return;
+  if (["Control", "Alt", "Shift", "Meta"].includes(e.key)) {
+    return;
+  }
 
   if (!e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey) {
     shortcutMsg.style.color = "#b91c1c";
@@ -115,9 +141,11 @@ btnAddDomain.addEventListener("click", async () => {
   let val = domainInput.value.trim().toLowerCase();
   if (!val) return;
   try {
-    if (val.includes("://")) val = new URL(val).hostname.toLowerCase();
+    if (val.includes("://")) {
+      val = new URL(val).hostname.toLowerCase();
+    }
   } catch {
-    // Keep raw
+    // Keep raw string if parsing fails
   }
 
   const { whitelist = [] } = await chrome.storage.local.get("whitelist");
@@ -152,7 +180,7 @@ async function renderLanguages() {
   if (!customLangs.length) {
     const li = document.createElement("li");
     li.style.color = "#8a867d";
-    li.textContent = "No custom language models installed.";
+    li.textContent = "No custom language models installed yet.";
     customLangsList.appendChild(li);
     return;
   }
@@ -210,31 +238,7 @@ langFileInput.addEventListener("change", async (e) => {
   langFileInput.value = "";
 });
 
-async function renderStorage() {
-  const [items, tasks] = await Promise.all([getClipboardItems(), getTasks()]);
-  storageSummary.textContent = `Currently storing ${items.length} clipboard clippings and ${tasks.length} tasks locally in IndexedDB. Zero data is transmitted externally.`;
-}
-
-btnBackupJson.addEventListener("click", async () => {
-  const data = await exportAllLocalData();
-  const jsonStr = JSON.stringify(data, null, 2);
-  const blob = new Blob([jsonStr], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `folio_backup_${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-});
-
-btnResetData.addEventListener("click", async () => {
-  if (confirm("Are you sure you want to permanently clear all local vault items and tasks?")) {
-    await clearClipboardItems();
-    renderStorage();
-  }
-});
-
+renderApiUrl();
 renderShortcut();
 renderWhitelist();
 renderLanguages();
-renderStorage();

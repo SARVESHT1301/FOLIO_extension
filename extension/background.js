@@ -1,4 +1,4 @@
-import { addClipboardItem, checkDueTasks } from "./local-db.js";
+import { getApiBaseUrl } from "./config.js";
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.storage.local.get(
@@ -8,6 +8,7 @@ chrome.runtime.onInstalled.addListener(() => {
       whitelist: [],
       ocrLang: "eng",
       customShortcut: { altKey: true, shiftKey: true, ctrlKey: false, metaKey: false, key: "t" },
+      apiBaseUrl: "http://localhost:3001",
     },
     (cfg) => {
       chrome.storage.local.set(cfg);
@@ -31,26 +32,6 @@ chrome.runtime.onInstalled.addListener(() => {
       contexts: ["page", "image"],
     });
   });
-
-  // Schedule local deadline checks every minute
-  chrome.alarms.create("folio-deadline-check", { periodInMinutes: 1 });
-});
-
-// Deadline alarm listener
-chrome.alarms.onAlarm.addListener(async (alarm) => {
-  if (alarm.name === "folio-deadline-check") {
-    const { stealthMode = false } = await chrome.storage.local.get("stealthMode");
-    if (stealthMode) return;
-
-    try {
-      const dueTasks = await checkDueTasks();
-      for (const t of dueTasks) {
-        notify("Task Deadline Reached", t.title);
-      }
-    } catch {
-      // Ignore background check errors
-    }
-  }
 });
 
 function notify(title, message) {
@@ -102,9 +83,10 @@ function isDomainWhitelisted(urlStr, whitelist) {
 
 async function handleAltShiftTToClipboard(tab) {
   if (!tab?.id) return;
-  const { globalEnabled = true, whitelist = [] } = await chrome.storage.local.get([
+  const { globalEnabled = true, whitelist = [], folioToken } = await chrome.storage.local.get([
     "globalEnabled",
     "whitelist",
+    "folioToken",
   ]);
 
   if (!globalEnabled || isDomainWhitelisted(tab.url, whitelist)) {
@@ -112,46 +94,50 @@ async function handleAltShiftTToClipboard(tab) {
     return;
   }
 
+  if (!folioToken) {
+    notify(
+      "Folio Sign-In Required",
+      "Click the Folio extension icon to sign in."
+    );
+    return;
+  }
+
   try {
     const { text, images, sourceUrl, sourceTitle } = await getSelectionPayloadFromTab(tab.id);
     if (!text && images.length === 0) {
-      notify("Nothing Selected", "Highlight text or images on the page first.");
+      notify("Nothing Selected", "Highlight text or images on the page, then press your capture shortcut.");
       return;
     }
 
     let savedCount = 0;
     if (text) {
-      const result = await saveToFolioClipboard({
+      const ok = await saveToFolioClipboard({
         kind: "text",
         content: text,
         sourceUrl,
         sourceTitle,
         captureMethod: "selection",
       });
-      if (result?.duplicate) {
-        notify("Already in Vault", "This snippet already exists in your local Clipboard Vault.");
-      } else if (result?.item) {
-        savedCount++;
-      }
+      if (ok) savedCount++;
     }
 
     for (const imgUrl of images) {
       try {
-        const result = await saveToFolioClipboard({
+        const ok = await saveToFolioClipboard({
           kind: "image",
           imageUrl: imgUrl,
           sourceUrl,
           sourceTitle,
           captureMethod: "selection",
         });
-        if (result?.item) savedCount++;
+        if (ok) savedCount++;
       } catch {
-        // Skip cross-origin unreadable images
+        // Skip unreadable cross-origin image
       }
     }
 
-    if (savedCount > 0) {
-      notify("Saved to Clipboard Vault", text ? (text.length > 60 ? `${text.slice(0, 60)}…` : text) : "Image saved");
+    if (savedCount === 0) {
+      notify("Folio Capture Failed", "Ensure your Folio server is running and accessible.");
     }
   } catch {
     notify("Cannot Read Page", "Browser restricts extensions on internal chrome:// or about: pages.");
@@ -199,8 +185,11 @@ async function saveToFolioClipboard({
   sourceTitle,
   captureMethod = "selection",
   capture_method,
-  force = false,
+  stealth,
 }) {
+  const { folioToken, stealthMode = false } = await chrome.storage.local.get(["folioToken", "stealthMode"]);
+  if (!folioToken) return false;
+
   let finalContent = content;
   let finalMime = mimeType || (kind === "text" ? "text/plain" : "image/png");
 
@@ -218,47 +207,54 @@ async function saveToFolioClipboard({
     }
   }
 
-  if (!finalContent) return null;
+  if (!finalContent) return false;
 
-  return await addClipboardItem({
-    kind,
-    content: finalContent,
-    mimeType: finalMime,
-    sourceUrl,
-    sourceTitle,
-    captureMethod: capture_method || captureMethod || "selection",
-    force,
+  const apiBase = await getApiBaseUrl();
+  const res = await fetch(`${apiBase}/api/clipboard`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${folioToken}`,
+    },
+    body: JSON.stringify({
+      kind,
+      content: finalContent,
+      mimeType: finalMime,
+      sourceUrl,
+      sourceTitle,
+      captureMethod: capture_method || captureMethod || "selection",
+      stealth: stealth !== undefined ? stealth : stealthMode,
+    }),
   });
+  return res.ok;
 }
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId === "folio-save-text-clipboard" && info.selectionText) {
-    const res = await saveToFolioClipboard({
-      kind: "text",
-      content: info.selectionText.trim(),
-      sourceUrl: tab?.url || info.pageUrl,
-      sourceTitle: tab?.title || "",
-      captureMethod: "selection",
-    });
-    if (res?.duplicate) {
-      notify("Already in Vault", "This snippet already exists in your local Clipboard Vault.");
-    } else if (res?.item) {
-      notify("Saved to Clipboard Vault", info.selectionText.slice(0, 60));
+    try {
+      const ok = await saveToFolioClipboard({
+        kind: "text",
+        content: info.selectionText.trim(),
+        sourceUrl: tab?.url || info.pageUrl,
+        sourceTitle: tab?.title || "",
+        captureMethod: "selection",
+      });
+      if (!ok) notify("Folio Sign-In Required", "Sign in to Folio to save clipboard items.");
+    } catch {
+      notify("Clipboard Save Failed", "Ensure Folio server is running.");
     }
   } else if (info.menuItemId === "folio-ocr-region") {
     await startOcrRegionOnTab(tab?.id);
   } else if (info.menuItemId === "folio-save-image-clipboard" && info.srcUrl) {
     try {
-      const res = await saveToFolioClipboard({
+      const ok = await saveToFolioClipboard({
         kind: "image",
         imageUrl: info.srcUrl,
         sourceUrl: tab?.url || info.pageUrl,
         sourceTitle: tab?.title || "",
         captureMethod: "selection",
       });
-      if (res?.item) {
-        notify("Saved Image", "Image saved to local Clipboard Vault.");
-      }
+      if (!ok) notify("Folio Sign-In Required", "Sign in to Folio to save clipboard items.");
     } catch {
       notify("Image Capture Failed", "Could not read this image.");
     }
@@ -271,7 +267,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       ...msg,
       captureMethod: msg.capture_method || msg.captureMethod || "copy",
     })
-      .then((res) => sendResponse({ ok: Boolean(res?.item || res?.duplicate) }))
+      .then((ok) => sendResponse({ ok }))
       .catch(() => sendResponse({ ok: false }));
     return true;
   }

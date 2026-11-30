@@ -15,32 +15,32 @@
       h1 {
         font-family: Georgia, serif;
         font-weight: 400;
-        font-size: 30px;
-        margin: 0 0 4px;
+        font-size: 32px;
+        margin: 0 0 6px;
       }
       .subtitle {
         color: #5c5952;
-        font-size: 13.5px;
-        margin: 0 0 20px;
+        font-size: 14px;
+        margin: 0 0 24px;
       }
       .card {
         background: #fffdf9;
         border: 1px solid rgba(23, 22, 20, 0.1);
-        border-radius: 14px;
-        padding: 18px;
-        margin-bottom: 16px;
-        box-shadow: 0 2px 5px -1px rgba(23, 22, 20, 0.04);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 18px;
+        box-shadow: 0 2px 6px -1px rgba(23, 22, 20, 0.04);
       }
       h2 {
         font-family: Georgia, serif;
         font-weight: 400;
-        font-size: 19px;
-        margin: 0 0 6px;
+        font-size: 20px;
+        margin: 0 0 8px;
       }
       .row {
         display: flex;
         gap: 8px;
-        margin-bottom: 10px;
+        margin-bottom: 12px;
       }
       input[type="text"],
       select {
@@ -53,12 +53,12 @@
       }
       button,
       .file-btn {
-        padding: 7px 14px;
+        padding: 8px 14px;
         border-radius: 8px;
         border: 1px solid rgba(23, 22, 20, 0.15);
         background: #171614;
         color: #ffffff;
-        font-size: 12.5px;
+        font-size: 13px;
         font-weight: 500;
         cursor: pointer;
         display: inline-block;
@@ -86,34 +86,34 @@
         justify-content: space-between;
         padding: 8px 10px;
         border-bottom: 1px solid rgba(23, 22, 20, 0.08);
-        font-size: 12.5px;
+        font-size: 13px;
       }
       .note {
-        font-size: 11.5px;
+        font-size: 12px;
         color: #5c5952;
-        line-height: 1.45;
+        line-height: 1.5;
         margin-top: 4px;
-      }
-      .badge-local {
-        display: inline-block;
-        font-size: 11px;
-        padding: 2px 8px;
-        border-radius: 999px;
-        background: #e0f2fe;
-        color: #0369a1;
-        font-weight: 600;
-        margin-left: 6px;
       }
     </style>
   </head>
   <body>
-    <h1>Folio Settings <span class="badge-local">Local-First</span></h1>
-    <p class="subtitle">All clippings, tasks, and OCR models are stored 100% locally inside your browser.</p>
+    <h1>Folio Extension Settings</h1>
+    <p class="subtitle">Manage server connection, shortcut capture, copy-unlock whitelist, and local Tesseract OCR.</p>
 
-    <!-- Shortcut -->
+    <section class="card">
+      <h2>Folio Server API Base URL</h2>
+      <p class="note">Centralized API endpoint for saving to Clipboard Vault, tasks, and authentication. Defaults to local server <code>http://localhost:3001</code>.</p>
+      <div class="row" style="align-items:center;">
+        <input type="text" id="api-url-input" placeholder="http://localhost:3001" />
+        <button id="btn-save-api-url" type="button">Save URL</button>
+        <button id="btn-reset-api-url" type="button" class="ghost">Reset</button>
+      </div>
+      <p id="api-url-msg" class="note"></p>
+    </section>
+
     <section class="card">
       <h2>Clipboard Capture Shortcut</h2>
-      <p class="note">Press this key combination on any tab to save selected text/images directly to your local Clipboard Vault.</p>
+      <p class="note">Customize the key combination used on any tab to save selected text/images directly to Folio Clipboard Vault.</p>
       <div class="row" style="align-items:center;">
         <input type="text" id="shortcut-input" readonly placeholder="Click and press keys (e.g. Alt+Shift+T)" style="cursor:pointer;font-weight:600;" />
         <button id="btn-reset-shortcut" type="button" class="ghost">Reset Default</button>
@@ -121,10 +121,9 @@
       <p id="shortcut-msg" class="note"></p>
     </section>
 
-    <!-- Whitelist -->
     <section class="card">
       <h2>Domain Whitelist</h2>
-      <p class="note">Websites listed here will not be modified by copy-protection unlocking.</p>
+      <p class="note">Websites listed here will not be modified by Standard or Force copy-unlocking.</p>
       <div class="row">
         <input type="text" id="domain-input" placeholder="example.com" />
         <button id="btn-add-domain" type="button">Add Domain</button>
@@ -132,12 +131,11 @@
       <ul id="whitelist-list"></ul>
     </section>
 
-    <!-- OCR Languages -->
     <section class="card">
       <h2>OCR Languages (Local In-Browser)</h2>
       <p class="note">
         English (<code>eng</code>) is enabled by default. You can upload additional
-        <code>.traineddata.gz</code> files from Tesseract—all OCR runs completely locally inside your browser.
+        <code>.traineddata.gz</code> files from the official Tesseract <code>tessdata</code> repository—all OCR runs 100% locally in your browser.
       </p>
       <div class="row">
         <select id="ocr-lang-select"></select>
@@ -148,16 +146,6 @@
       </div>
       <ul id="custom-langs-list"></ul>
       <p id="lang-msg" class="note"></p>
-    </section>
-
-    <!-- Local Storage Management -->
-    <section class="card">
-      <h2>Local Storage &amp; Data Backup</h2>
-      <p class="note" id="storage-summary">Calculating stored data…</p>
-      <div class="row" style="margin-top:10px;">
-        <button id="btn-backup-json" type="button">Export All Data (JSON)</button>
-        <button id="btn-reset-data" type="button" class="ghost">Clear All Local Data</button>
-      </div>
     </section>
 
     <script type="module" src="options.js"></script>

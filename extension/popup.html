@@ -2,70 +2,68 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Folio — Standalone Local Workspace</title>
+    <title>Folio — Enable Copy &amp; Capture</title>
     <style>
-      :root {
-        --bg-main: #f5f2eb;
-        --card-bg: #fffdf9;
-        --text-primary: #171614;
-        --text-muted: #5c5952;
-        --border-color: rgba(23, 22, 20, 0.1);
-        --accent-blue: #24478f;
-        --danger-red: #dc2626;
-      }
-      * {
-        box-sizing: border-box;
-      }
       body {
-        width: 380px;
-        max-height: 580px;
+        width: 320px;
         margin: 0;
-        padding: 14px;
-        font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        background: var(--bg-main);
-        color: var(--text-primary);
-        overflow-x: hidden;
-        overflow-y: auto;
-        transition: background 0.25s ease;
+        padding: 16px;
+        font-family: Inter, system-ui, sans-serif;
+        background: #f5f2eb;
+        color: #171614;
+        transition: opacity 0.25s ease, background-color 0.25s ease;
       }
       /* Liquid Glass Stealth Mode */
       body.stealth-active {
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.35), rgba(240, 235, 224, 0.22));
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.32), rgba(240, 235, 224, 0.2));
         backdrop-filter: blur(24px) saturate(190%);
         -webkit-backdrop-filter: blur(24px) saturate(190%);
         border: 1px solid rgba(255, 255, 255, 0.45);
+        box-shadow: 0 12px 36px 0 rgba(0, 0, 0, 0.12), inset 0 1px 1px 0 rgba(255, 255, 255, 0.6);
         color: #171614;
       }
       body.stealth-active .card {
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.3));
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.25));
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05), inset 0 1px 2px rgba(255, 255, 255, 0.85);
+      }
+      body.stealth-active button {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(8px);
         border: 1px solid rgba(255, 255, 255, 0.65);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05), inset 0 1px 2px rgba(255, 255, 255, 0.9);
+      }
+      body.stealth-active button.primary {
+        background: rgba(23, 22, 20, 0.88);
+        color: #ffffff;
+      }
+      body.stealth-active input {
+        background: rgba(255, 255, 255, 0.65);
+        border-color: rgba(255, 255, 255, 0.55);
       }
       /* Stealth Switch: Red slider when active */
       .stealth-switch input:checked + .slider {
-        background: var(--danger-red) !important;
+        background: #dc2626 !important;
         box-shadow: 0 0 10px rgba(220, 38, 38, 0.55);
       }
       .header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 10px;
+        margin-bottom: 12px;
       }
       h1 {
         margin: 0;
         font-family: Georgia, serif;
-        font-size: 20px;
-        font-weight: 500;
-        letter-spacing: -0.02em;
+        font-size: 22px;
+        font-weight: 400;
       }
       .switch {
         position: relative;
         display: inline-block;
-        width: 38px;
-        height: 22px;
+        width: 42px;
+        height: 24px;
       }
       .switch input {
         opacity: 0;
@@ -83,8 +81,8 @@
       .slider::before {
         content: "";
         position: absolute;
-        height: 16px;
-        width: 16px;
+        height: 18px;
+        width: 18px;
         left: 3px;
         bottom: 3px;
         background: #ffffff;
@@ -96,26 +94,26 @@
         background: #15803d;
       }
       input:checked + .slider::before {
-        transform: translateX(16px);
+        transform: translateX(18px);
       }
       .card {
-        background: var(--card-bg);
-        border: 1px solid var(--border-color);
-        border-radius: 12px;
-        padding: 10px 12px;
+        background: #fffdf9;
+        border: 1px solid rgba(23, 22, 20, 0.1);
+        border-radius: 14px;
+        padding: 12px;
         margin-bottom: 10px;
-        box-shadow: 0 2px 5px -1px rgba(23, 22, 20, 0.04);
+        box-shadow: 0 2px 6px -1px rgba(23, 22, 20, 0.04);
       }
       .status-line {
-        font-size: 11.5px;
-        color: var(--text-muted);
-        margin: 0 0 6px;
+        font-size: 12px;
+        color: #5c5952;
+        margin: 0 0 8px;
       }
       .status-pill {
         display: inline-block;
-        padding: 2px 7px;
+        padding: 2px 8px;
         border-radius: 999px;
-        font-size: 10.5px;
+        font-size: 11px;
         font-weight: 600;
         background: rgba(21, 128, 61, 0.12);
         color: #15803d;
@@ -128,29 +126,41 @@
         background: rgba(71, 85, 105, 0.12);
         color: #475569;
       }
-      /* Buttons */
-      button {
+      /* Uiverse Tactile Micro-Interactions */
+      button,
+      input[type="email"],
+      input[type="password"] {
+        width: 100%;
+        box-sizing: border-box;
         font-family: inherit;
-        font-size: 11.5px;
-        font-weight: 500;
-        border-radius: 7px;
-        padding: 6px 10px;
+        font-size: 12.5px;
+        border-radius: 8px;
+      }
+      button {
+        padding: 8px 10px;
         border: 1px solid rgba(23, 22, 20, 0.12);
         background: #ffffff;
-        color: var(--text-primary);
+        color: #171614;
+        font-weight: 500;
         cursor: pointer;
-        transition: all 0.15s cubic-bezier(0.22, 1, 0.36, 1);
-        box-shadow: 0 1px 2px rgba(23, 22, 20, 0.04);
+        margin-top: 6px;
+        transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+        box-shadow: 0 1px 2px rgba(23, 22, 20, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.8);
       }
       button:hover:not(:disabled) {
         transform: translateY(-1px);
         background: #fbf9f4;
-        box-shadow: 0 2px 5px rgba(23, 22, 20, 0.08);
+        box-shadow: 0 3px 6px rgba(23, 22, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      }
+      button:active:not(:disabled) {
+        transform: translateY(0.5px);
+        box-shadow: 0 1px 2px rgba(23, 22, 20, 0.03);
       }
       button.primary {
         background: #171614;
         color: #ffffff;
         border-color: #171614;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
       }
       button.primary:hover:not(:disabled) {
         background: #2a2926;
@@ -159,13 +169,10 @@
         border-color: rgba(180, 83, 9, 0.35);
         color: #b45309;
       }
-      button.ghost-danger {
-        background: transparent;
-        color: #b91c1c;
-        border-color: transparent;
-      }
-      button.ghost-danger:hover {
-        background: #fef2f2;
+      button.risky.active {
+        background: #b91c1c;
+        color: #ffffff;
+        border-color: #b91c1c;
       }
       button:disabled {
         opacity: 0.45;
@@ -175,320 +182,87 @@
         background: #fef2f2;
         border: 1px solid #fecaca;
         color: #991b1b;
-        font-size: 10.5px;
+        font-size: 11px;
         line-height: 1.4;
-        padding: 6px 8px;
-        border-radius: 7px;
+        padding: 8px;
+        border-radius: 8px;
+        margin-top: 6px;
+      }
+      input[type="email"],
+      input[type="password"] {
+        padding: 7px 9px;
         margin-bottom: 6px;
+        border: 1px solid rgba(23, 22, 20, 0.2);
+        background: #ffffff;
       }
       .row {
         display: flex;
         gap: 6px;
       }
-      .flex-1 {
-        flex: 1;
-      }
-      /* Workspace Tabs */
-      .nav-tabs {
-        display: flex;
-        gap: 4px;
-        background: rgba(23, 22, 20, 0.06);
-        padding: 3px;
-        border-radius: 9px;
-        margin-bottom: 10px;
-      }
-      .nav-tab {
-        flex: 1;
-        padding: 5px 8px;
-        text-align: center;
-        border-radius: 7px;
+      .hint {
         font-size: 11px;
-        font-weight: 600;
-        border: none;
-        background: transparent;
-        color: var(--text-muted);
-        cursor: pointer;
-        box-shadow: none;
-      }
-      .nav-tab.active {
-        background: #ffffff;
-        color: var(--text-primary);
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-      }
-      /* Cards list */
-      .list-container {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        max-height: 290px;
-        overflow-y: auto;
-        padding-right: 2px;
-      }
-      .item-card {
-        background: #ffffff;
-        border: 1px solid rgba(23, 22, 20, 0.09);
-        border-radius: 9px;
-        padding: 8px 10px;
-        font-size: 11.5px;
-      }
-      .item-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 4px;
-      }
-      .badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 3px;
-        font-size: 9.5px;
-        font-family: monospace;
-        padding: 1px 5px;
-        border-radius: 999px;
-        border: 1px solid rgba(23, 22, 20, 0.1);
-        background: rgba(23, 22, 20, 0.04);
-        color: var(--text-muted);
-      }
-      .badge.ocr {
-        background: #fef3c7;
-        color: #92400e;
-        border-color: #fde68a;
-      }
-      .badge.selection {
-        background: #eff6ff;
-        color: #1e40af;
-        border-color: #bfdbfe;
-      }
-      .item-content {
-        line-height: 1.4;
-        margin: 4px 0 6px;
-        word-break: break-word;
-        white-space: pre-wrap;
-        max-height: 80px;
-        overflow-y: auto;
-      }
-      .tag-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 2px;
-        font-size: 9.5px;
-        font-family: monospace;
-        padding: 1px 5px;
-        border-radius: 4px;
-        background: #f5f2eb;
-        border: 1px solid rgba(23, 22, 20, 0.08);
-        color: #3d3a34;
-        margin-right: 3px;
-        margin-bottom: 3px;
-      }
-      .tag-pill button {
-        padding: 0;
-        border: none;
-        background: transparent;
-        color: #8a867d;
-        font-size: 10px;
-        cursor: pointer;
-        box-shadow: none;
-      }
-      .tag-pill button:hover {
-        color: #b91c1c;
-      }
-      /* Task item */
-      .task-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-        padding: 6px 0;
-        border-bottom: 1px solid rgba(23, 22, 20, 0.06);
-      }
-      .task-row:last-child {
-        border-bottom: none;
-      }
-      .task-title {
-        flex: 1;
-        font-size: 12px;
-        line-height: 1.35;
-      }
-      .task-title.done {
-        text-decoration: line-through;
-        color: #8a867d;
-      }
-      /* Modal Popovers */
-      .modal-overlay {
-        position: fixed;
-        inset: 0;
-        background: rgba(0, 0, 0, 0.4);
-        backdrop-filter: blur(2px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 16px;
-        z-index: 100;
-      }
-      .modal-box {
-        background: #fffdf9;
-        border: 1px solid rgba(23, 22, 20, 0.15);
-        border-radius: 12px;
-        padding: 14px;
-        width: 100%;
-        max-width: 340px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-      }
-      .modal-title {
-        font-family: Georgia, serif;
-        font-size: 16px;
-        margin: 0 0 8px;
-      }
-      input[type="text"],
-      textarea,
-      input[type="datetime-local"] {
-        width: 100%;
-        padding: 6px 8px;
-        font-family: inherit;
-        font-size: 11.5px;
-        border-radius: 6px;
-        border: 1px solid rgba(23, 22, 20, 0.2);
-        background: #ffffff;
-      }
-      /* Custom scrollbars */
-      ::-webkit-scrollbar {
-        width: 4px;
-        height: 4px;
-      }
-      ::-webkit-scrollbar-thumb {
-        background: rgba(23, 22, 20, 0.15);
-        border-radius: 999px;
+        color: #5c5952;
+        margin: 6px 0 0;
       }
     </style>
   </head>
   <body>
-    <!-- Top Header -->
     <div class="header">
-      <div style="display:flex;align-items:center;gap:6px;">
-        <h1>Folio</h1>
-        <span class="badge" style="font-size:9px;background:#e0f2fe;color:#0369a1;border-color:#bae6fd;">Local-First</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:10px;">
-        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;" title="Stealth Mode: Mute all sounds/notifications, crimson switch, liquid glass UI">
-          <span style="font-size:10.5px;font-weight:600;color:var(--text-muted);">Stealth</span>
+      <h1>Folio</h1>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;" title="Stealth Mode: Mute sounds, hide all notifications, frosted liquid glass UI">
+          <span style="font-size:11px;font-weight:600;color:#5c5952;">Stealth</span>
           <span class="switch stealth-switch">
             <input type="checkbox" id="stealth-toggle" />
             <span class="slider"></span>
           </span>
         </label>
-        <label class="switch" title="Toggle copy unlocking globally">
+        <label class="switch" title="Enable/disable copy unlock globally">
           <input type="checkbox" id="global-toggle" />
           <span class="slider"></span>
         </label>
       </div>
     </div>
 
-    <!-- Mode & Site Controls Card -->
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <span class="status-line" style="margin:0;">Site: <strong id="site-domain" style="color:var(--text-primary);">...</strong></span>
-        <span id="mode-pill" class="status-pill">Standard Mode</span>
-      </div>
+      <p class="status-line">
+        Mode: <span id="mode-pill" class="status-pill">Standard Mode</span>
+      </p>
+      <p id="site-domain" class="status-line" style="margin-bottom:4px;">Checking tab…</p>
 
       <div id="force-warning" class="safety-warning" style="display:none;">
-        ⚠️ <strong>Force Mode Active:</strong> Main-world script injection is active on this tab.
+        ⚠️ <strong>Force Mode Active:</strong> Main-world script injection is active. This can interfere with complex web apps.
       </div>
 
-      <div class="row" style="margin-bottom:6px;">
-        <button id="btn-force-mode" class="risky flex-1" type="button">Force Copy (Risky)</button>
-        <button id="btn-revert-standard" class="flex-1" style="display:none;" type="button">Revert to Standard</button>
-        <button id="btn-whitelist" class="flex-1" type="button">Disable on Site</button>
-      </div>
-
+      <button id="btn-force-mode" class="risky" type="button">Force Copy (Risky)</button>
+      <button id="btn-revert-standard" style="display:none;" type="button">Revert to Standard</button>
+      <button id="btn-whitelist" type="button">Disable on this site</button>
       <div class="row">
-        <button id="btn-capture-selection" class="primary flex-1" type="button" title="Capture highlighted text on active tab">+ Save Selection</button>
-        <button id="btn-ocr" class="flex-1" type="button">OCR Region</button>
-        <button id="btn-settings" type="button" title="Extension Settings">⚙</button>
+        <button id="btn-capture-selection" class="primary" type="button">Capture to Vault</button>
+        <button id="btn-ocr" type="button">OCR Region</button>
       </div>
+      <button id="btn-settings" type="button">Extension Settings</button>
     </div>
 
-    <!-- Workspace Navigation Tabs -->
-    <div class="nav-tabs">
-      <button id="tab-btn-vault" class="nav-tab active" type="button">📋 Clipboard Vault (<span id="vault-count">0</span>)</button>
-      <button id="tab-btn-tasks" class="nav-tab" type="button">✅ Tasks (<span id="task-count">0</span>)</button>
-    </div>
+    <div class="card">
+      <form id="login-form">
+        <p class="status-line">Sign in to sync with your Folio database:</p>
+        <input type="email" id="email" placeholder="Email" required />
+        <input type="password" id="password" placeholder="Password" required />
+        <button type="submit" class="primary">Sign In</button>
+      </form>
 
-    <!-- VIEW 1: CLIPBOARD VAULT -->
-    <div id="view-vault">
-      <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
-        <input type="text" id="vault-search" placeholder="Search vault items…" style="font-size:11px;padding:4px 7px;" />
-        <button id="btn-export-vault" type="button" title="Export copied text / archive" style="padding:4px 8px;white-space:nowrap;">📥 Export</button>
-        <button id="btn-clear-vault" class="ghost-danger" type="button" title="Clear Vault" style="padding:4px 6px;">Clear</button>
-      </div>
-
-      <div id="vault-list" class="list-container">
-        <!-- Rendered dynamically -->
-      </div>
-    </div>
-
-    <!-- VIEW 2: TASKS -->
-    <div id="view-tasks" style="display:none;">
-      <!-- Quick Add Task Bar -->
-      <div style="margin-bottom:8px;">
-        <div style="display:flex;gap:4px;margin-bottom:4px;">
-          <input type="text" id="quick-task-title" placeholder="Add a concrete task…" style="font-size:11.5px;padding:5px 8px;" />
-          <button id="btn-add-task-quick" class="primary" type="button" style="padding:5px 10px;">+ Add</button>
-        </div>
-        <div style="display:flex;gap:4px;">
-          <button id="chip-due-none" class="badge" type="button" style="cursor:pointer;">No Time</button>
-          <button id="chip-due-1h" class="badge" type="button" style="cursor:pointer;">+1h</button>
-          <button id="chip-due-tonight" class="badge" type="button" style="cursor:pointer;">Tonight 7 PM</button>
-          <button id="chip-due-tomorrow" class="badge" type="button" style="cursor:pointer;">Tomorrow 9 AM</button>
-        </div>
-      </div>
-
-      <div id="tasks-list" class="list-container">
-        <!-- Rendered dynamically -->
-      </div>
-    </div>
-
-    <!-- MODAL 1: CONVERT TO TASK -->
-    <div id="modal-convert" class="modal-overlay" style="display:none;">
-      <div class="modal-box">
-        <h3 class="modal-title">Convert to Todo Task</h3>
-        <textarea id="convert-task-title" rows="3" style="margin-bottom:8px;"></textarea>
-        
-        <div style="margin-bottom:8px;">
-          <label style="font-size:11px;color:var(--text-muted);display:block;margin-bottom:4px;">Schedule Due Time:</label>
-          <div style="display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap;">
-            <button id="modal-due-none" class="badge" type="button" style="cursor:pointer;">No Time</button>
-            <button id="modal-due-1h" class="badge" type="button" style="cursor:pointer;">+1h</button>
-            <button id="modal-due-tonight" class="badge" type="button" style="cursor:pointer;">Tonight 7 PM</button>
-            <button id="modal-due-tomorrow" class="badge" type="button" style="cursor:pointer;">Tomorrow 9 AM</button>
-          </div>
-          <input type="datetime-local" id="convert-task-datetime" />
-        </div>
-
-        <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:10px;">
-          <button id="btn-cancel-convert" type="button">Cancel</button>
-          <button id="btn-confirm-convert" class="primary" type="button">Create Task</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- MODAL 2: EXPORT VAULT -->
-    <div id="modal-export" class="modal-overlay" style="display:none;">
-      <div class="modal-box">
-        <h3 class="modal-title">Export Vault Items</h3>
-        <p style="font-size:11px;color:var(--text-muted);margin:0 0 8px;">
-          Export your stored clippings directly to a file.
+      <div id="signed-in-view" style="display:none;">
+        <p class="status-line" style="color:#15803d;font-weight:600;margin-bottom:4px;">
+          ✓ Connected to Folio Account
         </p>
-
-        <label style="display:flex;align-items:center;justify-content:space-between;padding:6px 0;font-size:11.5px;border-top:1px solid rgba(23,22,20,0.08);border-bottom:1px solid rgba(23,22,20,0.08);margin-bottom:10px;">
-          <span>Strip source URLs</span>
-          <input type="checkbox" id="export-strip-urls" />
-        </label>
-
-        <div style="display:flex;justify-content:flex-end;gap:6px;">
-          <button id="btn-cancel-export" type="button">Cancel</button>
-          <button id="btn-confirm-export" class="primary" type="button">Download .txt</button>
+        <div class="row">
+          <button id="open-app" type="button">Open Folio App</button>
+          <button id="sign-out" type="button">Disconnect</button>
         </div>
       </div>
+
+      <p id="msg" class="hint"></p>
     </div>
 
     <script type="module" src="popup.js"></script>

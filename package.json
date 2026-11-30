@@ -1,0 +1,38 @@
+{
+  "name": "folio-spatial-tasks",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c blue,green \"node server/index.js\" \"vite\"",
+    "build": "vite build",
+    "build:extension": "node scripts/build-extension.mjs",
+    "package:extension": "node scripts/package-extension.mjs",
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "@radix-ui/react-dialog": "^1.1.6",
+    "clsx": "^2.1.1",
+    "dotenv": "^18.0.10",
+    "express": "^4.21.2",
+    "gsap": "^3.12.7",
+    "jsonwebtoken": "^9.0.2",
+    "jszip": "^3.10.2",
+    "lenis": "^1.1.20",
+    "lucide-react": "^0.475.0",
+    "nodemailer": "^10.6.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sonner": "^2.0.1",
+    "tailwind-merge": "^3.0.1",
+    "tesseract.js": "^7.0.0",
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.6",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "tailwindcss": "^4.0.6",
+    "vite": "^6.1.0"
+  }
+}

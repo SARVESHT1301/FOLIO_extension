@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Folio Extension Settings</title>
+    <style>
+      body {
+        max-width: 680px;
+        margin: 32px auto;
+        padding: 0 20px;
+        font-family: Inter, system-ui, sans-serif;
+        background: #f5f2eb;
+        color: #171614;
+      }
+      h1 {
+        font-family: Georgia, serif;
+        font-weight: 400;
+        font-size: 32px;
+        margin: 0 0 6px;
+      }
+      .subtitle {
+        color: #5c5952;
+        font-size: 14px;
+        margin: 0 0 24px;
+      }
+      .card {
+        background: #fffdf9;
+        border: 1px solid rgba(23, 22, 20, 0.1);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 18px;
+        box-shadow: 0 2px 6px -1px rgba(23, 22, 20, 0.04);
+      }
+      h2 {
+        font-family: Georgia, serif;
+        font-weight: 400;
+        font-size: 20px;
+        margin: 0 0 8px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      input[type="text"],
+      select {
+        flex: 1;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(23, 22, 20, 0.2);
+        font-size: 13px;
+        background: #ffffff;
+      }
+      button,
+      .file-btn {
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 1px solid rgba(23, 22, 20, 0.15);
+        background: #171614;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        display: inline-block;
+        transition: all 0.15s ease;
+      }
+      button:hover {
+        background: #2a2926;
+      }
+      button.ghost {
+        background: #ffffff;
+        color: #b91c1c;
+        border-color: rgba(185, 28, 28, 0.2);
+      }
+      button.ghost:hover {
+        background: #fef2f2;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 10px;
+        border-bottom: 1px solid rgba(23, 22, 20, 0.08);
+        font-size: 13px;
+      }
+      .note {
+        font-size: 12px;
+        color: #5c5952;
+        line-height: 1.5;
+        margin-top: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Folio Extension Settings</h1>
+    <p class="subtitle">Manage server connection, shortcut capture, copy-unlock whitelist, and local Tesseract OCR.</p>
+
+    <section class="card">
+      <h2>Folio Server API Base URL</h2>
+      <p class="note">Centralized API endpoint for saving to Clipboard Vault, tasks, and authentication. Defaults to local server <code>http://localhost:3001</code>.</p>
+      <div class="row" style="align-items:center;">
+        <input type="text" id="api-url-input" placeholder="http://localhost:3001" />
+        <button id="btn-save-api-url" type="button">Save URL</button>
+        <button id="btn-reset-api-url" type="button" class="ghost">Reset</button>
+      </div>
+      <p id="api-url-msg" class="note"></p>
+    </section>
+
+    <section class="card">
+      <h2>Clipboard Capture Shortcut</h2>
+      <p class="note">Customize the key combination used on any tab to save selected text/images directly to Folio Clipboard Vault.</p>
+      <div class="row" style="align-items:center;">
+        <input type="text" id="shortcut-input" readonly placeholder="Click and press keys (e.g. Alt+Shift+T)" style="cursor:pointer;font-weight:600;" />
+        <button id="btn-reset-shortcut" type="button" class="ghost">Reset Default</button>
+      </div>
+      <p id="shortcut-msg" class="note"></p>
+    </section>
+
+    <section class="card">
+      <h2>Domain Whitelist</h2>
+      <p class="note">Websites listed here will not be modified by Standard or Force copy-unlocking.</p>
+      <div class="row">
+        <input type="text" id="domain-input" placeholder="example.com" />
+        <button id="btn-add-domain" type="button">Add Domain</button>
+      </div>
+      <ul id="whitelist-list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>OCR Languages (Local In-Browser)</h2>
+      <p class="note">
+        English (<code>eng</code>) is enabled by default. You can upload additional
+        <code>.traineddata.gz</code> files from the official Tesseract <code>tessdata</code> repository—all OCR runs 100% locally in your browser.
+      </p>
+      <div class="row">
+        <select id="ocr-lang-select"></select>
+        <label class="file-btn">
+          Upload Language File
+          <input type="file" id="lang-file-input" accept=".gz,.traineddata" style="display:none;" />
+        </label>
+      </div>
+      <ul id="custom-langs-list"></ul>
+      <p id="lang-msg" class="note"></p>
+    </section>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

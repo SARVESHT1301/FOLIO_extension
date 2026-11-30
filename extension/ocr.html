@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Folio OCR → Task</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 18px;
+        font-family: Inter, system-ui, sans-serif;
+        background: #f5f2eb;
+        color: #171614;
+      }
+      h1 {
+        font-family: Georgia, serif;
+        font-weight: 400;
+        font-size: 24px;
+        margin: 0 0 6px;
+      }
+      .status {
+        font-size: 12px;
+        color: #5c5952;
+        margin: 0 0 12px;
+      }
+      canvas {
+        max-width: 100%;
+        max-height: 170px;
+        border-radius: 10px;
+        border: 1px solid rgba(23, 22, 20, 0.12);
+        background: #ffffff;
+        display: block;
+        margin-bottom: 12px;
+      }
+      textarea {
+        width: 100%;
+        height: 140px;
+        box-sizing: border-box;
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid rgba(23, 22, 20, 0.2);
+        font-family: inherit;
+        font-size: 13px;
+        resize: vertical;
+        margin-bottom: 12px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+      }
+      button {
+        flex: 1;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(23, 22, 20, 0.15);
+        background: #ffffff;
+        color: #171614;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      button.primary {
+        background: #171614;
+        color: #ffffff;
+        border-color: #171614;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>OCR → Folio Task</h1>
+    <p id="ocr-status" class="status">Preparing local Tesseract.js OCR…</p>
+    <canvas id="crop-canvas"></canvas>
+    <textarea id="ocr-text" placeholder="Extracted text will appear here…"></textarea>
+    <div class="row">
+      <button id="btn-save-vault" class="primary" type="button" disabled>Save to Vault</button>
+      <button id="btn-add-task" type="button" disabled>Add as Task</button>
+      <button id="btn-copy" type="button" disabled>Copy</button>
+    </div>
+
+    <script src="vendor/tesseract/tesseract.min.js"></script>
+    <script type="module" src="ocr.js"></script>
+  </body>
+</html>
+

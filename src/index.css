@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f5f2eb;
+  --surface: rgba(255, 253, 249, 0.8);
+  --surface-elevated: rgba(255, 255, 255, 0.94);
+  --text-primary: #171614;
+  --text-muted: #5c5952;
+  --accent: #24478f;
+  --status-todo: #475569;
+  --status-progress: #b45309;
+  --status-done: #15803d;
+  --danger: #b91c1c;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--text-primary);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+}
+
+.font-serif-editorial {
+  font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+}
+
+.font-mono-code {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.glass-panel {
+  background: var(--surface);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(23, 22, 20, 0.09);
+  box-shadow: 0 2px 14px rgba(23, 22, 20, 0.04);
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   SCOPED UIVERSE.IO TACTILE MICRO-INTERACTIONS
+   ========================================================================== */
+.uiverse-btn-tactile {
+  position: relative;
+  transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 1px 2px rgba(23, 22, 20, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.uiverse-btn-tactile:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(23, 22, 20, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.uiverse-btn-tactile:active {
+  transform: translateY(0.5px);
+  box-shadow: 0 1px 2px rgba(23, 22, 20, 0.04);
+}
+
+.uiverse-card-surface {
+  position: relative;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease;
+  box-shadow: 0 2px 6px -1px rgba(23, 22, 20, 0.04), 0 1px 3px rgba(23, 22, 20, 0.02);
+}
+.uiverse-card-surface:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 24px -4px rgba(23, 22, 20, 0.08), 0 2px 6px rgba(23, 22, 20, 0.03);
+  border-color: rgba(23, 22, 20, 0.18);
+}
+
+.uiverse-tag-pill {
+  transition: all 0.15s ease;
+  user-select: none;
+}
+.uiverse-tag-pill:hover {
+  background-color: rgba(36, 71, 143, 0.12);
+  color: #24478f;
+  border-color: rgba(36, 71, 143, 0.3);
+}
+
+.uiverse-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.65rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(23, 22, 20, 0.08);
+  background: rgba(23, 22, 20, 0.03);
+  color: var(--text-muted);
+}
+

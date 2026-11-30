@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Folio — Enable Copy &amp; Capture</title>
+    <style>
+      body {
+        width: 320px;
+        margin: 0;
+        padding: 16px;
+        font-family: Inter, system-ui, sans-serif;
+        background: #f5f2eb;
+        color: #171614;
+        transition: opacity 0.25s ease, background-color 0.25s ease;
+      }
+      /* Liquid Glass Stealth Mode */
+      body.stealth-active {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.32), rgba(240, 235, 224, 0.2));
+        backdrop-filter: blur(24px) saturate(190%);
+        -webkit-backdrop-filter: blur(24px) saturate(190%);
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        box-shadow: 0 12px 36px 0 rgba(0, 0, 0, 0.12), inset 0 1px 1px 0 rgba(255, 255, 255, 0.6);
+        color: #171614;
+      }
+      body.stealth-active .card {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.25));
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05), inset 0 1px 2px rgba(255, 255, 255, 0.85);
+      }
+      body.stealth-active button {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.65);
+      }
+      body.stealth-active button.primary {
+        background: rgba(23, 22, 20, 0.88);
+        color: #ffffff;
+      }
+      body.stealth-active input {
+        background: rgba(255, 255, 255, 0.65);
+        border-color: rgba(255, 255, 255, 0.55);
+      }
+      /* Stealth Switch: Red slider when active */
+      .stealth-switch input:checked + .slider {
+        background: #dc2626 !important;
+        box-shadow: 0 0 10px rgba(220, 38, 38, 0.55);
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      h1 {
+        margin: 0;
+        font-family: Georgia, serif;
+        font-size: 22px;
+        font-weight: 400;
+      }
+      .switch {
+        position: relative;
+        display: inline-block;
+        width: 42px;
+        height: 24px;
+      }
+      .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .slider {
+        position: absolute;
+        inset: 0;
+        cursor: pointer;
+        background: #cfc9bc;
+        border-radius: 999px;
+        transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .slider::before {
+        content: "";
+        position: absolute;
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        bottom: 3px;
+        background: #ffffff;
+        border-radius: 50%;
+        transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      }
+      input:checked + .slider {
+        background: #15803d;
+      }
+      input:checked + .slider::before {
+        transform: translateX(18px);
+      }
+      .card {
+        background: #fffdf9;
+        border: 1px solid rgba(23, 22, 20, 0.1);
+        border-radius: 14px;
+        padding: 12px;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 6px -1px rgba(23, 22, 20, 0.04);
+      }
+      .status-line {
+        font-size: 12px;
+        color: #5c5952;
+        margin: 0 0 8px;
+      }
+      .status-pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        background: rgba(21, 128, 61, 0.12);
+        color: #15803d;
+      }
+      .status-pill.warn {
+        background: rgba(220, 38, 38, 0.12);
+        color: #b91c1c;
+      }
+      .status-pill.muted {
+        background: rgba(71, 85, 105, 0.12);
+        color: #475569;
+      }
+      /* Uiverse Tactile Micro-Interactions */
+      button,
+      input[type="email"],
+      input[type="password"] {
+        width: 100%;
+        box-sizing: border-box;
+        font-family: inherit;
+        font-size: 12.5px;
+        border-radius: 8px;
+      }
+      button {
+        padding: 8px 10px;
+        border: 1px solid rgba(23, 22, 20, 0.12);
+        background: #ffffff;
+        color: #171614;
+        font-weight: 500;
+        cursor: pointer;
+        margin-top: 6px;
+        transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+        box-shadow: 0 1px 2px rgba(23, 22, 20, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      }
+      button:hover:not(:disabled) {
+        transform: translateY(-1px);
+        background: #fbf9f4;
+        box-shadow: 0 3px 6px rgba(23, 22, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      }
+      button:active:not(:disabled) {
+        transform: translateY(0.5px);
+        box-shadow: 0 1px 2px rgba(23, 22, 20, 0.03);
+      }
+      button.primary {
+        background: #171614;
+        color: #ffffff;
+        border-color: #171614;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+      }
+      button.primary:hover:not(:disabled) {
+        background: #2a2926;
+      }
+      button.risky {
+        border-color: rgba(180, 83, 9, 0.35);
+        color: #b45309;
+      }
+      button.risky.active {
+        background: #b91c1c;
+        color: #ffffff;
+        border-color: #b91c1c;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .safety-warning {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        font-size: 11px;
+        line-height: 1.4;
+        padding: 8px;
+        border-radius: 8px;
+        margin-top: 6px;
+      }
+      input[type="email"],
+      input[type="password"] {
+        padding: 7px 9px;
+        margin-bottom: 6px;
+        border: 1px solid rgba(23, 22, 20, 0.2);
+        background: #ffffff;
+      }
+      .row {
+        display: flex;
+        gap: 6px;
+      }
+      .hint {
+        font-size: 11px;
+        color: #5c5952;
+        margin: 6px 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>Folio</h1>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;" title="Stealth Mode: Mute sounds, hide all notifications, frosted liquid glass UI">
+          <span style="font-size:11px;font-weight:600;color:#5c5952;">Stealth</span>
+          <span class="switch stealth-switch">
+            <input type="checkbox" id="stealth-toggle" />
+            <span class="slider"></span>
+          </span>
+        </label>
+        <label class="switch" title="Enable/disable copy unlock globally">
+          <input type="checkbox" id="global-toggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="status-line">
+        Mode: <span id="mode-pill" class="status-pill">Standard Mode</span>
+      </p>
+      <p id="site-domain" class="status-line" style="margin-bottom:4px;">Checking tab…</p>
+
+      <div id="force-warning" class="safety-warning" style="display:none;">
+        ⚠️ <strong>Force Mode Active:</strong> Main-world script injection is active. This can interfere with complex web apps.
+      </div>
+
+      <button id="btn-force-mode" class="risky" type="button">Force Copy (Risky)</button>
+      <button id="btn-revert-standard" style="display:none;" type="button">Revert to Standard</button>
+      <button id="btn-whitelist" type="button">Disable on this site</button>
+      <div class="row">
+        <button id="btn-capture-selection" class="primary" type="button">Capture to Vault</button>
+        <button id="btn-ocr" type="button">OCR Region</button>
+      </div>
+      <button id="btn-settings" type="button">Extension Settings</button>
+    </div>
+
+    <div class="card">
+      <form id="login-form">
+        <p class="status-line">Sign in to sync with your Folio database:</p>
+        <input type="email" id="email" placeholder="Email" required />
+        <input type="password" id="password" placeholder="Password" required />
+        <button type="submit" class="primary">Sign In</button>
+      </form>
+
+      <div id="signed-in-view" style="display:none;">
+        <p class="status-line" style="color:#15803d;font-weight:600;margin-bottom:4px;">
+          ✓ Connected to Folio Account
+        </p>
+        <div class="row">
+          <button id="open-app" type="button">Open Folio App</button>
+          <button id="sign-out" type="button">Disconnect</button>
+        </div>
+      </div>
+
+      <p id="msg" class="hint"></p>
+    </div>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

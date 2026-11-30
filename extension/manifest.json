@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "Folio — Enable Copy, OCR & Task Capture",
+  "version": "2.0.0",
+  "description": "Unlock text selection & copying on protected sites, extract text via local OCR, and press Alt+Shift+T to create Folio Todo tasks.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "notifications",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Folio — Enable Copy & Capture"
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost:5173/*",
+        "http://localhost:3001/*",
+        "http://127.0.0.1:5173/*",
+        "http://127.0.0.1:3001/*"
+      ],
+      "js": ["sync.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["unlock-standard.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["vendor/tesseract/*"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "commands": {
+    "capture-selection": {
+      "suggested_key": {
+        "default": "Alt+Shift+T"
+      },
+      "description": "Save highlighted text and images to Folio Clipboard Vault"
+    },
+    "ocr-region": {
+      "suggested_key": {
+        "default": "Alt+Shift+O"
+      },
+      "description": "Select an image/PDF region for local OCR to Folio task"
+    }
+  }
+}

@@ -7,12 +7,10 @@
     "activeTab",
     "scripting",
     "storage",
+    "unlimitedStorage",
     "notifications",
-    "contextMenus"
-  ],
-  "host_permissions": [
-    "http://*/*",
-    "https://*/*"
+    "contextMenus",
+    "alarms"
   ],
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
@@ -27,16 +25,6 @@
   },
   "options_page": "options.html",
   "content_scripts": [
-    {
-      "matches": [
-        "http://localhost:5173/*",
-        "http://localhost:3001/*",
-        "http://127.0.0.1:5173/*",
-        "http://127.0.0.1:3001/*"
-      ],
-      "js": ["sync.js"],
-      "run_at": "document_idle"
-    },
     {
       "matches": ["<all_urls>"],
       "js": ["unlock-standard.js"],

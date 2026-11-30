@@ -15,7 +15,7 @@ import {
   VolumeX,
 } from "lucide-react";
 
-import { api, getStoredToken, getStoredUser, setStoredToken, setStoredUser } from "@/lib/api";
+import { api, getStoredToken, getStoredUser, setStoredToken, setStoredUser } from "./lib/api";
 import {
   computeQuickTime,
   getTimeBucket,
@@ -23,16 +23,16 @@ import {
   STATUS_LABELS,
   STATUS_ORDER,
   toDatetimeLocalValue,
-} from "@/lib/time";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { SpatialBackdrop } from "@/components/SpatialBackdrop";
-import { AuthScreen } from "@/components/AuthScreen";
-import { TaskCard } from "@/components/TaskCard";
-import { NotificationCenter } from "@/components/NotificationCenter";
-import { ShortcutsDialog } from "@/components/ShortcutsDialog";
-import { ClipboardVault } from "@/components/ClipboardVault";
+} from "./lib/time";
+import { cn } from "./lib/utils";
+import { Button } from "./components/ui/button";
+import { Input } from "./components/ui/input";
+import { SpatialBackdrop } from "./components/SpatialBackdrop";
+import { AuthScreen } from "./components/AuthScreen";
+import { TaskCard } from "./components/TaskCard";
+import { NotificationCenter } from "./components/NotificationCenter";
+import { ShortcutsDialog } from "./components/ShortcutsDialog";
+import { ClipboardVault } from "./components/ClipboardVault";
 
 gsap.registerPlugin(ScrollTrigger);
 

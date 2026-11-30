@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import { ArrowRight, Lock, Mail, User } from "lucide-react";
-import { api } from "@/lib/api";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { api } from "../lib/api";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
 
 export function AuthScreen({ onAuthenticated }) {
   const [mode, setMode] = useState("login");

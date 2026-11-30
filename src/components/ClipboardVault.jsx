@@ -19,10 +19,10 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { api } from "@/lib/api";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
+import { api } from "../lib/api";
+import { Button } from "./ui/button";
+import { Dialog, DialogContent, DialogTrigger } from "./ui/dialog";
+import { cn } from "../lib/utils";
 
 function formatDateTimeStamp(d = new Date()) {
   const pad = (n) => String(n).padStart(2, "0");

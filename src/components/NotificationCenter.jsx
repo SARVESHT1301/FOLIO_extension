@@ -1,8 +1,8 @@
 import React from "react";
 import { Bell, CheckCheck, Clock, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
+import { Button } from "./ui/button";
+import { Dialog, DialogContent, DialogTrigger } from "./ui/dialog";
+import { cn } from "../lib/utils";
 
 export function NotificationCenter({
   notifications,

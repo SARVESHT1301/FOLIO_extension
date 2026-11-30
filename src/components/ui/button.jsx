@@ -1,5 +1,5 @@
 import React from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "../../lib/utils";
 
 const VARIANTS = {
   primary: "bg-[#171614] text-[#fcfbf8] hover:bg-[#2c2a26] shadow-sm",

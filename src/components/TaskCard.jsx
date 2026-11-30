@@ -1,14 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import { CalendarClock, Check, Pencil, Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Button } from "./ui/button";
+import { cn } from "../lib/utils";
 import {
   computeQuickTime,
   formatDueBadge,
   NEXT_STATUS,
   STATUS_LABELS,
   toDatetimeLocalValue,
-} from "@/lib/time";
+} from "../lib/time";
 
 export function TaskCard({
   task,
